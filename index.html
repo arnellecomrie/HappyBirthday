@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- Happy Birthday Gregor! -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Gregor!</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; overflow-x: hidden;
+        font-family: Arial, sans-serif; text-align: center; color: white;
+        background: linear-gradient(135deg, #02658d, #24a4c7, #5e10d4);
+    }
+    .container { position: relative; z-index: 1; padding: 45px 18px 60px; }
+    h1 { font-size: clamp(2.5rem, 8vw, 5rem); color: #2695d1; text-shadow: 4px 4px #1d0679; margin: 15px 0; }
+    h2 { color: #74b1c2; }
+    p { font-size: clamp(1.05rem, 3vw, 1.4rem); line-height: 1.5; }
+    .balloon { position: fixed; bottom: -150px; font-size: 60px; animation: float 9s linear infinite; z-index: 0; pointer-events: none; }
+    .balloon:nth-of-type(1) { left: 8%; animation-delay: 0s; }
+    .balloon:nth-of-type(2) { left: 28%; animation-delay: 2s; }
+    .balloon:nth-of-type(3) { left: 68%; animation-delay: 1s; }
+    .balloon:nth-of-type(4) { left: 90%; animation-delay: 3s; }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-120vh); } }
+    .cake { font-size: clamp(5rem, 18vw, 8rem); animation: bounce 2s infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .card, .video-section { background: rgba(255,255,255,.13); border: 2px solid #ffcc33; border-radius: 22px; padding: 25px; max-width: 750px; margin: 25px auto; box-shadow: 0 0 20px rgba(255,204,51,.15); }
+    video { width: 100%; max-width: 650px; border: 5px solid #ffcc33; border-radius: 18px; background: #140022; }
+    button { background: #ffcc33; color: #4a146c; border: none; border-radius: 30px; padding: 14px 24px; font-size: 1.05rem; font-weight: bold; cursor: pointer; margin: 10px 6px; }
+    button:hover { transform: scale(1.05); background: #ffb347; }
+    #surprise { display: none; color: #ffcc33; animation: appear .6s ease; }
+    @keyframes appear { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+    .confetti { position: fixed; width: 10px; height: 12px; top: -20px; animation: fall 5s linear forwards; z-index: 2; pointer-events: none; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+    .footer { font-size: 1rem; margin-top: 35px; }
+</style>
+</head>
+<body>
+<div class="balloon">🎈</div><div class="balloon">🎈</div><div class="balloon">🎈</div><div class="balloon">🎈</div>
+<div class="container">
+    <h1>🎉 Happy Birthday Gregor! 🎉</h1>
+    <div class="cake">🎂</div>
+    <section class="video-section">
+        <h2>🎤 Gregor's Birthday Concert! 🕺</h2>
+        <p>Somebody give this man a microphone! 😂</p>
+        <video controls playsinline>
+            <source src="gregor-dancing.mp4" type="video/mp4">
+            Sorry, your browser cannot play this video.
+        </video>
+    </section>
+    <section class="card">
+        <p>Today is all about YOU!</p>
+        <p>More laughter, more adventures, more blessings and more unforgettable memories!</p>
+        <button onclick="showSurprise()">Open Your Surprise 🎁</button>
+        <div id="surprise">
+            <h2>🥳 SURPRISE! 🥳</h2>
+            <p>Wishing you happiness, laughter, love, success and an amazing year ahead!</p>
+            <p>Have the BEST birthday ever! 💜🎉</p>
+        </div>
+        <button onclick="playMusic()">🎵 Play Birthday Music</button>
+        <button onclick="stopMusic()">⏹ Stop Music</button>
+    </section>
+    <p class="footer">Made to celebrate Gregor! 🎈🎁</p>
+</div>
+<script>
+    function showSurprise() {
+        document.getElementById("surprise").style.display = "block";
+        makeConfetti();
+    }
+    function makeConfetti() {
+        for (let i = 0; i < 100; i++) {
+            let confetti = document.createElement("div");
+            confetti.className = "confetti";
+            confetti.style.left = Math.random() * 100 + "vw";
+            confetti.style.backgroundColor = ["#ffcc33", "#ff69b4", "#00ffff", "#ffffff", "#9b20bd"][Math.floor(Math.random() * 5)];
+            confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 5000);
+        }
+    }
+    let musicContext;
+    let musicTimers = [];
+    function playMusic() {
+        stopMusic();
+        musicContext = new (window.AudioContext || window.webkitAudioContext)();
+        let notes = [262,262,294,262,349,330,262,262,294,262,392,349,262,262,523,440,349,330,294,466,466,440,349,392,349];
+        notes.forEach((note, i) => {
+            let timer = setTimeout(() => {
+                if (!musicContext || musicContext.state === "closed") return;
+                let oscillator = musicContext.createOscillator();
+                let gain = musicContext.createGain();
+                oscillator.frequency.value = note; oscillator.type = "sine";
+                oscillator.connect(gain); gain.connect(musicContext.destination);
+                let now = musicContext.currentTime;
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                oscillator.start(now); oscillator.stop(now + 0.3);
+            }, i * 350);
+            musicTimers.push(timer);
+        });
+    }
+    function stopMusic() {
+        musicTimers.forEach(clearTimeout); musicTimers = [];
+        if (musicContext && musicContext.state !== "closed") musicContext.close();
+        musicContext = null;
+    }
+</script>
+</body>
+</html>
